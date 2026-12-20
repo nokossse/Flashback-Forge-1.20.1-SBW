@@ -1599,6 +1599,8 @@ public class ReplayGamePacketHandler implements ClientGamePacketListener {
     public void handleCustomPayload(ClientboundCustomPayloadPacket clientboundCustomPayloadPacket) {
         if (clientboundCustomPayloadPacket.getIdentifier().equals(EXTRA_ENTITY_SPAWN_DATA)) {
             handleExtraDataPacket(clientboundCustomPayloadPacket);
+        } else if (isForgeSpawnEntity(clientboundCustomPayloadPacket)) {
+            handleForgeSpawnEntity(clientboundCustomPayloadPacket);
         } else {
             forwardCustomPayload(clientboundCustomPayloadPacket);
         }
@@ -1641,6 +1643,57 @@ public class ReplayGamePacketHandler implements ClientGamePacketListener {
     @Override
     public boolean isAcceptingMessages() {
         return false;
+    }
+
+    private static final ResourceLocation FORGE_PLAY_CHANNEL = new ResourceLocation("fml", "play");
+
+    private static boolean isForgeSpawnEntity(ClientboundCustomPayloadPacket cp) {
+        FriendlyByteBuf buf = cp.getData();
+        // SimpleChannel discriminator 0 on fml:play is PlayMessages.SpawnEntity
+        return cp.getIdentifier().equals(FORGE_PLAY_CHANNEL) && buf.isReadable() && buf.getUnsignedByte(buf.readerIndex()) == 0;
+    }
+
+    /**
+     * Entities with IEntityAdditionalSpawnData (Superb Warfare vehicles...) spawn through Forge's
+     * fml:play SpawnEntity instead of the vanilla packet. Forwarding it as-is only creates the entity
+     * on the viewer's client: the replay server never knows it, so it cannot move it, seat a
+     * passenger in it or keep it across seeks. Decode it into a server-side spawn instead; the
+     * server's own tracker then sends the viewer a fresh Forge spawn packet.
+     * Mirrors PlayMessages.SpawnEntity#encode (Forge 47).
+     */
+    private void handleForgeSpawnEntity(ClientboundCustomPayloadPacket cp) {
+        FriendlyByteBuf buf = cp.getData();
+        try {
+            buf.readUnsignedByte(); // discriminator
+            int typeId = buf.readVarInt();
+            int entityId = buf.readInt();
+            UUID uuid = new UUID(buf.readLong(), buf.readLong());
+            double x = buf.readDouble();
+            double y = buf.readDouble();
+            double z = buf.readDouble();
+            float pitch = buf.readByte() * 360 / 256.0f;
+            float yaw = buf.readByte() * 360 / 256.0f;
+            float headYaw = buf.readByte() * 360 / 256.0f;
+            Vec3 velocity = new Vec3(buf.readShort() / 8000.0, buf.readShort() / 8000.0, buf.readShort() / 8000.0);
+            int spawnDataLength = buf.readVarInt();
+
+            EntityType<?> type = net.minecraft.core.registries.BuiltInRegistries.ENTITY_TYPE.byId(typeId);
+            this.handleAddEntity(new ClientboundAddEntityPacket(entityId, uuid, x, y, z, pitch, yaw, type, 0, velocity, headYaw));
+
+            Entity entity = this.pendingEntities.get(entityId);
+            if (entity instanceof IEntityAdditionalSpawnData extra && spawnDataLength > 0) {
+                FriendlyByteBuf spawnData = new FriendlyByteBuf(buf.readBytes(spawnDataLength));
+                try {
+                    extra.readSpawnData(spawnData);
+                } catch (Exception e) {
+                    Flashback.LOGGER.error("Unable to read spawn data of {}", entity, e);
+                } finally {
+                    spawnData.release();
+                }
+            }
+        } finally {
+            buf.release();
+        }
     }
 
     public void handleExtraDataPacket(ClientboundCustomPayloadPacket cp) {
