@@ -763,23 +763,7 @@ public class ReplayUI {
         RenderFilterWindow.render();
         renderTipOfTheDay();
 
-        // shortcut: temporary diagnostic for entity right-click selection, remove once fixed
-        if (ImGui.isMouseClicked(GLFW.GLFW_MOUSE_BUTTON_RIGHT)) {
-            Vec3 look = null;
-            HitResult hit = null;
-            try {
-                look = getMouseLookVector();
-                hit = getLookTarget();
-            } catch (Throwable t) {
-                Flashback.LOGGER.warn("[EntityPick] raycast failed", t);
-            }
-            Flashback.LOGGER.info("[EntityPick] screen={} hovered={} focused={} wantCapture={} popupLast={} moving={} frac={} look={} proj={} hit={}",
-                    Minecraft.getInstance().screen, isFrameHovered, isFrameFocused, ImGui.getIO().getWantCaptureMouse(),
-                    popupOpenLastFrame, isMovingCamera(), getMouseViewportFraction(), look, lastProjectionMatrix,
-                    hit == null ? null : hit instanceof EntityHitResult e ? e.getEntity() : hit.getType());
-        }
-
-        popupOpenLastFrame =ImGui.isPopupOpen("", ImGuiPopupFlags.AnyPopup);
+        popupOpenLastFrame = ImGui.isPopupOpen("", ImGuiPopupFlags.AnyPopup);
 
         ImGui.render();
         ImGuiHelper.endFrame();
