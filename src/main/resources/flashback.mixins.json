@@ -67,7 +67,9 @@
     "compat.voice_chat.MixinVoiceChatClientVoicechat",
     "compat.voice_chat.MixinVoiceChatRenderEvents",
     "compat.voice_chat.MixinVoiceChatSoundManager",
-    "compat.MixinOculusSystemTimeTimer"
+    "compat.MixinOculusSystemTimeTimer",
+    "compat.MixinTaczNetworkHandlerRecord",
+    "compat.MixinTaczSoundManagerRecord"
   ],
   "injectors": {
     "defaultRequire": 1
