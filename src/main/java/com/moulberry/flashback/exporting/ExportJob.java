@@ -319,6 +319,14 @@ public class ExportJob {
 
             this.tryUnfreezeClient();
 
+            // Set before applying keyframes: entity tracking reads this partial tick
+            Timer timer = Minecraft.getInstance().timer;
+            // TODO astavie: tick manager
+//            timer.updateFrozenState(false);
+//            timer.updatePauseState(false);
+            timer.tickDelta = deltaTicksFloat;
+            timer.partialTick = (float) partialTick;
+
             KeyframeHandler keyframeHandler = new MinecraftKeyframeHandler(Minecraft.getInstance());
             this.settings.editorState().applyKeyframes(keyframeHandler, (float)(this.settings.startTick() + currentTickDouble));
 
@@ -332,13 +340,6 @@ public class ExportJob {
             PerfectFrames.waitUntilFrameReady();
             FogRenderer.setupNoFog();
             RenderSystem.enableCull();
-
-            Timer timer = Minecraft.getInstance().timer;
-            // TODO astavie: tick manager
-//            timer.updateFrozenState(false);
-//            timer.updatePauseState(false);
-            timer.tickDelta = deltaTicksFloat;
-            timer.partialTick = (float) partialTick;
 
             start = System.nanoTime();
             Minecraft.getInstance().gameRenderer.render(timer.partialTick, 0 /* NOTE astavie: appears unused ? */, true);
