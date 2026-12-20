@@ -37,7 +37,7 @@ public abstract class MixinPauseScreen extends Screen {
 
     @Inject(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/GridLayout;arrangeElements()V", shift = At.Shift.BEFORE))
     public void createPauseMenuBelow(CallbackInfo ci, @Local GridLayout.RowHelper rowHelper) {
-        if (Flashback.isInReplay() || Flashback.getConfig().recordingControlsLocation != RecordingControlsLocation.BELOW) {
+        if (Flashback.isInReplay() || Flashback.getConfig() == null || Flashback.getConfig().recordingControlsLocation != RecordingControlsLocation.BELOW) {
             return;
         }
 
@@ -65,6 +65,10 @@ public abstract class MixinPauseScreen extends Screen {
 
     @Inject(method = "createPauseMenu", at = @At("RETURN"))
     public void createPauseMenuSide(CallbackInfo ci) {
+        // The pause menu can open during the initial resource load (window loses focus), before client setup loads the config
+        if (Flashback.getConfig() == null) {
+            return;
+        }
         RecordingControlsLocation location = Flashback.getConfig().recordingControlsLocation;
         if (Flashback.isInReplay() || (location != RecordingControlsLocation.RIGHT && location != RecordingControlsLocation.LEFT)) {
             return;
@@ -152,7 +156,7 @@ public abstract class MixinPauseScreen extends Screen {
 
     @WrapOperation(method = "createPauseMenu", at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/layouts/FrameLayout;alignInRectangle(Lnet/minecraft/client/gui/layouts/LayoutElement;IIIIFF)V"))
     public void alignPauseMenu(LayoutElement element, int x, int y, int width, int height, float alignX, float alignY, Operation<Void> original) {
-        if (!Flashback.isInReplay() && Flashback.getConfig().recordingControlsLocation == RecordingControlsLocation.BELOW) {
+        if (!Flashback.isInReplay() && Flashback.getConfig() != null && Flashback.getConfig().recordingControlsLocation == RecordingControlsLocation.BELOW) {
             alignY += 0.05f;
         }
         original.call(element, x, y, width, height, alignX, alignY);
