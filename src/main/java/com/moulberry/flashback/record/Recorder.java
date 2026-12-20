@@ -579,6 +579,10 @@ public class Recorder {
                 double lerpYRot = livingEntity.lerpSteps > 0 ? livingEntity.lerpYRot : livingEntity.getYRot();
                 double lerpHeadRot = livingEntity.lerpHeadSteps > 0 ? livingEntity.lyHeadRot : livingEntity.getYHeadRot();
                 position = new Position(lerpX, lerpY, lerpZ, (float) lerpYRot, (float) lerpXRot, (float) lerpHeadRot, entity.onGround());
+            } else if (entity.isControlledByLocalInstance()) {
+                // A vehicle the local player drives ignores server move packets, so its tracking position never leaves the spawn point
+                position = new Position(entity.getX(), entity.getY(), entity.getZ(),
+                    entity.getYRot(), entity.getXRot(), entity.getYHeadRot(), entity.onGround());
             } else {
                 var trackingPosition = entity.trackingPosition();
                 position = new Position(trackingPosition.x, trackingPosition.y, trackingPosition.z,
