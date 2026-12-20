@@ -69,8 +69,10 @@ public abstract class MixinLevelRenderer {
 
     @Inject(method = "renderLevel", at = @At("HEAD"))
     public void renderLevel(PoseStack poseStack, float f, long l, boolean bl, Camera camera, GameRenderer gameRenderer, LightTexture lightTexture, Matrix4f matrix4f, CallbackInfo ci) {
-        ReplayUI.lastProjectionMatrix = matrix4f;
-        ReplayUI.lastViewQuaternion = camera.rotation();
+        // Copy: other mods mutate these afterwards or render extra views, which aimed entity picking at the sky
+        if (camera != Minecraft.getInstance().gameRenderer.getMainCamera()) return;
+        ReplayUI.lastProjectionMatrix = new Matrix4f(matrix4f);
+        ReplayUI.lastViewQuaternion = new org.joml.Quaternionf(camera.rotation());
     }
 
     @Inject(method = "renderChunkLayer", at = @At("HEAD"), cancellable = true, require = 0)
