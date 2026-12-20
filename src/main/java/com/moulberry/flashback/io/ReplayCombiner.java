@@ -166,6 +166,14 @@ public class ReplayCombiner {
             Files.copy(firstFileSystem.getPath("/icon.png"), zipOut);
             zipOut.closeEntry();
 
+            // shortcut: keeps the first replay's Forge ids, assumes both were recorded with the same ids
+            Path registryIds = firstFileSystem.getPath("/" + com.moulberry.flashback.ForgeRegistryIds.FILE_NAME);
+            if (Files.exists(registryIds)) {
+                zipOut.putNextEntry(new ZipEntry(com.moulberry.flashback.ForgeRegistryIds.FILE_NAME));
+                Files.copy(registryIds, zipOut);
+                zipOut.closeEntry();
+            }
+
             // Write chunks
             for (Map.Entry<String, ReplayChunk> entry : newReplayChunks.entrySet()) {
                 zipEntry = new ZipEntry(entry.getKey());

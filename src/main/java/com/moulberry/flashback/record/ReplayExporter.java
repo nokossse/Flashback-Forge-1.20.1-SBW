@@ -1,5 +1,6 @@
 package com.moulberry.flashback.record;
 
+import com.moulberry.flashback.ForgeRegistryIds;
 import com.google.gson.Gson;
 import com.google.gson.GsonBuilder;
 import com.google.gson.JsonObject;
@@ -101,6 +102,15 @@ public class ReplayExporter {
                 zipEntry = new ZipEntry("icon.png");
                 zipOut.putNextEntry(zipEntry);
                 Files.copy(iconPath, zipOut);
+                zipOut.closeEntry();
+            }
+
+            // Write Forge registry ids
+            Path registryIdsPath = recordFolder.resolve(ForgeRegistryIds.FILE_NAME);
+            if (Files.exists(registryIdsPath)) {
+                zipEntry = new ZipEntry(ForgeRegistryIds.FILE_NAME);
+                zipOut.putNextEntry(zipEntry);
+                Files.copy(registryIdsPath, zipOut);
                 zipOut.closeEntry();
             }
 

@@ -908,6 +908,7 @@ public class Flashback {
                     complete.specialWorldProperty(), complete.lifecycle()), complete.dimensionsRegistryAccess());
             }, WorldStem::new, Util.backgroundExecutor(), executor)).get();
 
+            ForgeRegistryIds.inject(path);
             ((MinecraftExt)Minecraft.getInstance()).flashback$startReplayServer(access, packRepository, worldStem, replayUuid, path);
         } catch (Exception e) {
             throw new RuntimeException(e);

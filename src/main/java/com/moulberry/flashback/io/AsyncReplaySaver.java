@@ -45,6 +45,7 @@ public class AsyncReplaySaver {
 
     public AsyncReplaySaver() {
         this.recordFolder = TempFolderProvider.createTemp(TempFolderProvider.TempFolderType.RECORDING, UUID.randomUUID());
+        com.moulberry.flashback.ForgeRegistryIds.write(this.recordFolder);
 
         ReplayWriter replayWriter = new ReplayWriter();
         new Thread(() -> {
